@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaze — All Tools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Radley:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f4f4f5;
+      --dark: #09090b;
+      --muted: #71717a;
+      --white: #fafafa;
+      --border: #e4e4e7;
+      --banner-bg: #18181b;
+      --font-body: 'Geist', system-ui, sans-serif;
+      --font-display: 'Radley', Georgia, serif;
+    }
+
+    html { font-size: 16px; }
+    body { background: var(--bg); color: var(--dark); font-family: var(--font-body); -webkit-font-smoothing: antialiased; }
+
+    /* ── BANNER ── */
+    .banner {
+      background: var(--banner-bg);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 48px;
+      font-size: 14px;
+      position: relative;
+    }
+    .banner-close {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--white);
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+    .banner-close:hover { opacity: 1; }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo { display: flex; align-items: center; text-decoration: none; flex-shrink: 0; margin-right: 24px; cursor: pointer; }
+    .logo svg { display: block; }
+    nav { display: flex; align-items: center; gap: 2px; flex: 1; }
+    nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+    nav a:hover { color: var(--dark); background: rgba(0,0,0,0.05); }
+    nav a.active { color: var(--dark); }
+    .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-shrink: 0; }
+    .btn-ghost {
+      font-size: 14px; font-weight: 500; color: var(--dark); background: none; border: none;
+      cursor: pointer; padding: 6px 12px; border-radius: 6px; transition: background 0.15s; font-family: var(--font-body);
+    }
+    .btn-ghost:hover { background: rgba(0,0,0,0.06); }
+    .btn-primary {
+      font-size: 14px; font-weight: 500; color: var(--white); background: var(--dark); border: none;
+      cursor: pointer; padding: 7px 14px; border-radius: 7px; transition: opacity 0.15s; font-family: var(--font-body); white-space: nowrap;
+    }
+    .btn-primary:hover { opacity: 0.82; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; padding: 4px; }
+    .mobile-nav { display: none; flex-direction: column; background: var(--bg); border-top: 1px solid var(--border); padding: 12px 24px; gap: 4px; }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav a { font-size: 15px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .mobile-nav a:last-child { border-bottom: none; }
+    .mobile-nav a.active { color: var(--dark); }
+
+    /* ── PAGE VIEWS ── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ────────────────────────────────
+       LIST PAGE
+    ──────────────────────────────── */
+    .hero { max-width: 1280px; margin: 0 auto; padding: 56px 24px 32px; }
+    .hero h1 { font-family: var(--font-display); font-size: clamp(40px,5vw,64px); font-weight: 400; line-height: 1.1; color: var(--dark); margin-bottom: 12px; letter-spacing: -0.01em; }
+    .hero p { font-size: clamp(15px,2vw,20px); color: var(--muted); }
+
+    .filter-bar {
+      max-width: 1280px; margin: 0 auto; padding: 0 24px 40px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .search-wrap { position: relative; }
+    .search-box {
+      display: flex; align-items: center; gap: 8px; background: #fff;
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; min-width: 200px;
+    }
+    .search-box svg { color: var(--muted); flex-shrink: 0; }
+    .search-box input { border: none; outline: none; font-size: 14px; font-family: var(--font-body); color: var(--dark); background: none; width: 100%; }
+    .search-box input::placeholder { color: #737373; }
+    .search-kbd { font-size: 12px; font-weight: 500; color: #737373; background: #f4f4f5; border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; flex-shrink: 0; }
+
+    /* Search dropdown */
+    .search-dropdown {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1); overflow: hidden; z-index: 200; min-width: 280px;
+    }
+    .search-dropdown.open { display: block; }
+    .search-result-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      cursor: pointer; transition: background 0.12s; border-bottom: 1px solid var(--border);
+    }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: var(--bg); }
+    .search-result-icon {
+      width: 32px; height: 32px; border-radius: 6px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; background: var(--bg);
+    }
+    .search-result-text {}
+    .search-result-name { font-size: 14px; font-weight: 500; color: var(--dark); }
+    .search-result-cat { font-size: 12px; color: var(--muted); }
+    .search-no-results { padding: 16px 14px; font-size: 14px; color: var(--muted); text-align: center; }
+
+    .filter-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .filter-tab {
+      font-size: 14px; font-weight: 500; color: var(--muted); background: none;
+      border: 1px solid transparent; cursor: pointer; padding: 6px 14px; border-radius: 20px;
+      transition: all 0.15s; font-family: var(--font-body); white-space: nowrap;
+    }
+    .filter-tab:hover { background: rgba(0,0,0,0.05); color: var(--dark); }
+    .filter-tab.active { color: var(--dark); background: #fff; border-color: var(--border); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+    .content { max-width: 1280px; margin: 0 auto; padding: 0 24px 80px; display: flex; flex-direction: column; gap: 56px; }
+
+    .section {}
+    .section-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+    .section-title { font-family: var(--font-display); font-size: clamp(22px,3vw,32px); font-weight: 400; color: var(--dark); line-height: 1.2; letter-spacing: -0.01em; }
+    .section-subtitle { font-size: 15px; color: var(--muted); margin-top: 4px; }
+    .btn-see-all {
+      font-size: 14px; font-weight: 500; color: var(--dark); text-decoration: none;
+      display: flex; align-items: center; gap: 4px; padding: 6px 0; white-space: nowrap;
+      flex-shrink: 0; transition: opacity 0.15s;
+    }
+    .btn-see-all:hover { opacity: 0.5; }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+
+    /* DARK OVERLAY CARDS */
+    .card-dark {
+      border-radius: 12px; overflow: hidden; position: relative; aspect-ratio: 3/4;
+      background: #1a1a1a; cursor: pointer;
+    }
+    .card-dark-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.4s ease;
+    }
+    .card-dark:hover .card-dark-bg { transform: scale(1.04); }
+    .card-dark-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0) 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; gap: 6px;
+    }
+    .card-dark-title { font-family: var(--font-display); font-size: clamp(16px,1.5vw,24px); font-weight: 400; color: #fafafa; line-height: 1.2; }
+    .card-dark-desc { font-size: 12px; color: rgba(250,250,250,0.85); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-dark-action { margin-top: 8px; }
+    .btn-try {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: var(--dark); background: #fff; border: none; border-radius: 7px; padding: 7px 14px;
+      cursor: pointer; font-family: var(--font-body); transition: opacity 0.15s;
+    }
+    .btn-try:hover { opacity: 0.85; }
+
+    /* LIGHT CARDS */
+    .card-light {
+      border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--border);
+      cursor: pointer; transition: box-shadow 0.2s, transform 0.2s; display: flex; flex-direction: column;
+    }
+    .card-light:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .card-light-thumb { width: 100%; aspect-ratio: 1/1; flex-shrink: 0; }
+    .card-light-body { padding: 12px 14px 6px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+    .card-light-title { font-family: var(--font-display); font-size: clamp(14px,1.2vw,20px); font-weight: 400; color: var(--dark); line-height: 1.3; }
+    .card-light-desc { font-size: 12px; color: var(--dark); line-height: 1.5; opacity: 0.65; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+    .card-light-footer { padding: 10px 14px 14px; }
+    .btn-try-outline {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500;
+      color: var(--dark); background: none; border: 1px solid var(--border); border-radius: 7px;
+      padding: 6px 12px; cursor: pointer; font-family: var(--font-body); transition: background 0.15s;
+    }
+    .btn-try-outline:hover { background: var(--bg); }
+
+    /* No results */
+    .no-results { text-align: center; padding: 80px 24px; color: var(--muted); font-size: 16px; }
+
+    /* ────────────────────────────────
+       DETAIL PAGE
+    ──────────────────────────────── */
+    #page-detail { background: #fff; min-height: 100vh; }
+
+    .detail-hero {
+      background: var(--dark);
+      padding: 64px 24px 56px;
+      text-align: center;
+    }
+    .detail-hero-inner { max-width: 760px; margin: 0 auto; }
+    .detail-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px; padding: 5px 12px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.7);
+      margin-bottom: 20px;
+    }
+    .detail-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; flex-shrink: 0; }
+    .detail-hero h1 {
+      font-family: var(--font-display); font-size: clamp(36px,5vw,64px); font-weight: 400;
+      color: #fff; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 16px;
+    }
+    .detail-hero p { font-size: clamp(16px,2vw,20px); color: rgba(255,255,255,0.65); line-height: 1.6; margin-bottom: 32px; }
+    .detail-hero-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn-hero-primary {
+      font-size: 15px; font-weight: 500; color: var(--dark); background: #fff; border: none;
+      border-radius: 8px; padding: 10px 22px; cursor: pointer; font-family: var(--font-body);
+      transition: opacity 0.15s; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-hero-primary:hover { opacity: 0.85; }
+    .btn-hero-ghost {
+      font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 10px 22px;
+      cursor: pointer; font-family: var(--font-body); transition: all 0.15s;
+    }
+    .btn-hero-ghost:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+    /* Demo / screenshot area */
+    .detail-demo {
+      max-width: 1100px; margin: -24px auto 0; padding: 0 24px;
+      position: relative; z-index: 2;
+    }
+    .detail-demo-frame {
+      border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.14); aspect-ratio: 16/9;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .detail-demo-inner {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 16px; padding: 40px;
+    }
+
+    /* Stats bar */
+    .detail-stats {
+      max-width: 1100px; margin: 48px auto; padding: 0 24px;
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .stat-item { background: #fff; padding: 28px 32px; }
+    .stat-num { font-family: var(--font-display); font-size: clamp(28px,3vw,40px); font-weight: 400; color: var(--dark); line-height: 1; margin-bottom: 6px; }
+    .stat-label { font-size: 14px; color: var(--muted); }
+
+    /* How it works */
+    .detail-section { max-width: 1100px; margin: 0 auto 72px; padding: 0 24px; }
+    .detail-section-label { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; }
+    .detail-section-title { font-family: var(--font-display); font-size: clamp(28px,3.5vw,44px); font-weight: 400; color: var(--dark); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 16px; }
+    .detail-section-sub { font-size: 17px; color: var(--muted); line-height: 1.65; max-width: 600px; }
+
+    .steps-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; margin-top: 40px; }
+    .step-card { background: var(--bg); border-radius: 12px; padding: 28px 24px; border: 1px solid var(--border); }
+    .step-num { width: 32px; height: 32px; border-radius: 8px; background: var(--dark); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-bottom: 16px; font-family: var(--font-body); }
+    .step-title { font-family: var(--font-display); font-size: 20px; font-weight: 400; color: var(--dark); margin-bottom: 8px; }
+    .step-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* Features */
+    .features-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 16px; margin-top: 40px; }
+    .feature-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+    .feature-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .feature-title { font-size: 16px; font-weight: 500; color: var(--dark); margin-bottom: 8px; }
+    .feature-desc { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* FAQ */
+    .faq-list { margin-top: 32px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .faq-item { border-bottom: 1px solid var(--border); background: #fff; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-q {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px; cursor: pointer; gap: 16px; transition: background 0.15s;
+    }
+    .faq-q:hover { background: var(--bg); }
+    .faq-q-text { font-size: 15px; font-weight: 500; color: var(--dark); }
+    .faq-icon { flex-shrink: 0; transition: transform 0.2s; color: var(--muted); }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+    .faq-a { display: none; padding: 0 24px 20px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .faq-item.open .faq-a { display: block; }
+
+    /* CTA banner */
+    .detail-cta {
+      background: var(--dark); margin: 0 24px 80px; border-radius: 16px;
+      max-width: calc(1100px); margin-left: auto; margin-right: auto;
+      padding: 56px 48px; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+    }
+    .detail-cta-text {}
+    .detail-cta h2 { font-family: var(--font-display); font-size: clamp(24px,3vw,36px); font-weight: 400; color: #fff; margin-bottom: 8px; letter-spacing: -0.01em; }
+    .detail-cta p { font-size: 15px; color: rgba(255,255,255,0.55); }
+    .detail-cta-actions { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+
+    /* Back button */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500;
+      color: var(--muted); background: none; border: none; cursor: pointer; padding: 0;
+      font-family: var(--font-body); transition: color 0.15s; margin-bottom: 0;
+    }
+    .back-btn:hover { color: var(--dark); }
+    .detail-breadcrumb { max-width: 1100px; margin: 0 auto; padding: 20px 24px 0; }
+
+    /* ── PLACEHOLDER GRADIENT SWATCHES ── */
+    .ph-1 { background: linear-gradient(160deg,#c8a882 0%,#8b6f47 100%); }
+    .ph-2 { background: linear-gradient(160deg,#b8c9d9 0%,#7a9ab3 100%); }
+    .ph-3 { background: linear-gradient(160deg,#d9c4b0 0%,#b89a7a 100%); }
+    .ph-4 { background: linear-gradient(160deg,#c2b5a5 0%,#9a8878 100%); }
+    .ph-5 { background: linear-gradient(160deg,#d4c4b4 0%,#a89070 100%); }
+    .ph-6 { background: linear-gradient(160deg,#a5b8c8 0%,#6a8aa3 100%); }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:1100px){ .cards-grid{grid-template-columns:repeat(4,1fr);} .steps-grid{grid-template-columns:repeat(2,1fr);} }
+    @media(max-width:900px){ .cards-grid{grid-template-columns:repeat(3,1fr);} .features-grid{grid-template-columns:1fr;} .detail-stats{grid-template-columns:1fr 1fr;} }
+    @media(max-width:700px){
+      nav{display:none;} .hamburger{display:flex;}
+      .cards-grid{grid-template-columns:repeat(2,1fr);}
+      .hero{padding:36px 16px 24px;} .filter-bar{padding:0 16px 24px;} .content{padding:0 16px 60px;}
+      .header-inner{padding:0 16px;} .steps-grid{grid-template-columns:1fr;} .detail-stats{grid-template-columns:1fr;}
+      .detail-cta{padding:36px 24px; margin:0 16px 60px;}
+    }
+    @media(max-width:420px){ .cards-grid{grid-template-columns:1fr;} .filter-tab{font-size:13px;padding:5px 10px;} }
+  </style>
+</head>
+<body>
+
+<!-- BANNER -->
+<div class="banner" id="banner">
+  <span>🎬 New: Turn your ideas into videos — launch your first AI video in minutes.</span>
+  <button class="banner-close" onclick="this.closest('.banner').remove()" aria-label="Dismiss">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  </button>
+</div>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" onclick="showPage('list')" role="button">
+      <svg width="60" height="20" viewBox="0 0 60 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g clip-path="url(#clip0_logo)">
+          <path d="M2.97092 19.9994V13.3238C2.4574 13.2468 1.95385 13.0482 1.51155 12.7485L1.48576 12.7312V11.2032L1.58922 11.3315C1.62176 11.3721 1.65546 11.4109 1.68946 11.4476C1.7346 11.4971 1.78179 11.5444 1.82957 11.5885C2.16928 11.9041 2.59897 12.1244 3.0401 12.2094C3.17786 12.2362 3.31708 12.2497 3.45396 12.2497C3.63745 12.2497 3.82562 12.24 4.01321 12.2209C4.48452 12.1729 4.97987 12.0632 5.48577 11.8944L5.56228 11.8688V13.0344L5.52036 13.0468C5.02999 13.1909 4.5449 13.2865 4.07711 13.3306V19.9991H2.97063L2.97092 19.9994Z" fill="#09090B"/>
+          <path d="M3.45426 10.8753C3.30682 10.8753 3.1503 10.8332 3.0017 10.7532L2.97092 10.7368V7.80176C2.5553 7.89559 2.15286 8.10912 1.83074 8.40794C1.78267 8.45235 1.73577 8.49971 1.69064 8.54882C1.65546 8.58706 1.62146 8.62676 1.58951 8.66647L1.48605 8.79529V7.26618L1.51155 7.24882C1.95414 6.94853 2.45769 6.74971 2.97092 6.67235V0H4.0774V6.66559C4.54578 6.71 5.03117 6.80529 5.52065 6.94912L5.56257 6.96147V8.12706L5.48607 8.10147C5.00361 7.94059 4.53025 7.83323 4.07769 7.78235V10.8279L4.02728 10.8347C3.83236 10.8615 3.63979 10.875 3.45426 10.875V10.8753Z" fill="#09090B"/>
+          <path d="M3.45426 10.8753C3.30682 10.8753 3.15031 10.8332 3.0017 10.7532L2.97092 10.7368V0H4.0774V10.8282L4.02699 10.835C3.83207 10.8618 3.6395 10.8753 3.45396 10.8753H3.45426Z" fill="#09090B"/>
+          <path d="M2.97092 19.9994V12.1959L3.0401 12.2094C3.17786 12.2362 3.31708 12.2497 3.45396 12.2497C3.63745 12.2497 3.82562 12.24 4.01321 12.2209L4.0774 12.2144V19.9997H2.97092V19.9994Z" fill="#09090B"/>
+          <path d="M0.401849 11.5459L0.385435 11.5153C0.129847 11.0424 0.000293732 10.5326 0.000293732 10.0003V9.94176H1.10677V10.0003C1.10677 10.4794 1.27384 10.9397 1.58981 11.3315C1.62264 11.3721 1.65605 11.4109 1.69005 11.4476L1.78091 11.5459H0.401849Z" fill="#09090B"/>
+          <path d="M18.9789 19.9515C17.9507 18.4065 16.6188 16.8415 14.7869 15.0268C13.6075 13.8582 12.3489 12.7165 11.046 11.6329C10.7438 11.3818 10.4346 11.1297 10.1268 10.8841C10.0374 10.8126 9.94656 10.7409 9.85452 10.6688C9.5661 10.4429 9.29674 10.2388 9.0306 10.0456C8.56661 9.70853 8.13428 9.41912 7.7084 9.16147C6.93313 8.69177 6.18542 8.3353 5.48607 8.10206C4.98075 7.93353 4.4854 7.82382 4.0135 7.77588C3.82621 7.75677 3.63862 7.74706 3.45543 7.74706C3.31855 7.74706 3.17903 7.76059 3.04039 7.78735C2.60044 7.87206 2.17074 8.09265 1.83074 8.40824C1.78267 8.45265 1.73577 8.5 1.69093 8.54912C1.65576 8.58735 1.62176 8.62706 1.58981 8.66677C1.27443 9.05824 1.10765 9.51794 1.10765 9.99647V10.055H0.000879288V9.99647C0.000879288 9.46353 0.130432 8.95382 0.386021 8.48147C0.562764 8.15441 0.796076 7.8553 1.07951 7.59235C1.21463 7.46706 1.36001 7.35147 1.51155 7.24912C1.96879 6.93912 2.49082 6.73706 3.02134 6.66559C3.16467 6.64588 3.31063 6.63588 3.45514 6.63588C3.64272 6.63588 3.83412 6.64441 4.02435 6.66088C4.50914 6.70294 5.0127 6.8 5.52065 6.94941C6.51106 7.24059 7.53107 7.72618 8.63813 8.43382C9.05317 8.69882 9.47407 8.99088 9.92487 9.32647C10.1881 9.52235 10.4536 9.72706 10.7368 9.95235C10.7532 9.9653 10.7699 9.97853 10.7866 9.99177L10.815 10.0144C11.1817 10.3071 11.5528 10.6103 11.9177 10.9162C13.186 11.9782 14.4126 13.0953 15.5639 14.2359C17.4501 16.1047 18.8274 17.7247 19.8987 19.3344L19.9309 19.3829L19.0109 20L18.9786 19.9515H18.9789Z" fill="#09090B"/>
+          <path d="M3.45426 13.3609C3.31005 13.3609 3.16467 13.3509 3.02134 13.3312C2.49052 13.2597 1.9685 13.0582 1.51155 12.7485C1.35825 12.645 1.21258 12.5291 1.07834 12.4044C0.794904 12.1412 0.561885 11.8421 0.385141 11.5153C0.129553 11.0424 0 10.5326 0 10.0003V9.94176H1.10648V10.0003C1.10648 10.4794 1.27355 10.9397 1.58951 11.3315C1.62234 11.3721 1.65576 11.4109 1.68976 11.4476C1.7349 11.4971 1.78209 11.5444 1.82986 11.5885C2.16957 11.9041 2.59956 12.1244 3.04039 12.2094C3.17815 12.2362 3.31738 12.2497 3.45426 12.2497C3.63774 12.2497 3.82591 12.24 4.0135 12.2209C4.48482 12.1729 4.98017 12.0632 5.48607 11.8944C6.18542 11.6609 6.93313 11.3041 7.7084 10.8347C8.1337 10.5771 8.56632 10.2879 9.0306 9.95059C9.29791 9.75618 9.56757 9.55206 9.85452 9.32706L9.8894 9.29971L9.92487 9.32618C10.1878 9.52206 10.4536 9.72676 10.7368 9.95206L10.7945 9.99794L10.7368 10.0438C10.4472 10.2738 10.1816 10.4785 9.92457 10.6694C9.47231 11.0062 9.05141 11.2982 8.63784 11.5624C7.53078 12.2697 6.51106 12.7553 5.52036 13.0468C5.01153 13.1965 4.50797 13.2935 4.02405 13.3356C3.83383 13.3524 3.64214 13.3606 3.45396 13.3606L3.45426 13.3609Z" fill="#09090B"/>
+          <path d="M11.8441 9.08059C11.7852 9.03294 11.7263 8.98588 11.6671 8.93853C11.4522 8.76706 11.2497 8.60853 11.048 8.45441L10.9897 8.40971L11.0463 8.36265C12.3491 7.27912 13.6072 6.13765 14.786 4.97C16.3234 3.44647 17.4794 2.13412 18.4235 0.839707L18.4578 0.792648L19.35 1.44941L19.3157 1.49647C18.3353 2.84059 17.1429 4.19559 15.5628 5.76088C14.4126 6.9003 13.1863 8.01706 11.9177 9.07971L11.8811 9.1103L11.8438 9.0803L11.8441 9.08059Z" fill="#09090B"/>
+          <path d="M21.0992 14.5862C21.0992 13.7803 21.3402 13.0859 21.8223 12.5029C22.3045 11.9029 22.9675 11.44 23.8111 11.1141C24.6549 10.7712 25.6277 10.5997 26.7298 10.5997C27.4186 10.5997 28.1332 10.6597 28.8736 10.7797C29.614 10.8997 30.277 11.0626 30.8623 11.2685V10.0082C30.8623 8.77382 30.5006 7.78794 29.7775 7.05059C29.0714 6.31323 28.0901 5.9447 26.833 5.9447C26.1615 5.9447 25.4642 6.08176 24.7408 6.35617C24.0177 6.63059 23.2773 7.025 22.5196 7.53912L21.9771 6.61323C22.8552 6.03029 23.6991 5.59294 24.5084 5.30147C25.3349 4.99294 26.1527 4.83853 26.962 4.83853C28.5632 4.83853 29.8288 5.31 30.7589 6.25323C31.6886 7.19617 32.1537 8.48235 32.1537 10.1112V16.7468C32.1537 16.9526 32.1968 17.1068 32.283 17.2097C32.3862 17.3126 32.5327 17.3726 32.7221 17.3897V18.4441C32.567 18.4612 32.4381 18.4697 32.3346 18.4697H32.0764C31.7493 18.4182 31.491 18.2812 31.3014 18.0582C31.1293 17.8353 31.0344 17.5868 31.0174 17.3124V16.2579C30.3975 17.0294 29.5967 17.6297 28.6154 18.0582C27.651 18.4868 26.6299 18.6173 25.5624 18.6173C24.7185 18.6173 23.9576 18.5212 23.2688 18.1609C22.5973 17.8009 22.0636 17.3121 21.6673 16.695C21.2886 16.0606 21.099 15.3576 21.099 14.5859L21.0992 14.5862ZM30.3459 15.6921C30.5179 15.4691 30.6472 15.2547 30.7334 15.0491C30.8195 14.8432 30.8626 14.6547 30.8626 14.4832V12.2715C30.2427 12.0315 29.597 11.8515 28.9255 11.7315C28.254 11.6115 27.5652 11.5515 26.8591 11.5515C25.5161 11.5515 24.4225 11.8174 23.5789 12.3488C22.7524 12.8803 22.3391 13.6006 22.3391 14.5091C22.3391 15.075 22.4853 15.5979 22.7782 16.0779C23.071 16.5579 23.4755 16.9438 23.9922 17.2353C24.5259 17.5268 25.1374 17.6726 25.8262 17.6726C26.7905 17.6726 27.6771 17.4926 28.4864 17.1326C29.313 16.7553 29.9329 16.2753 30.3462 15.6923L30.3459 15.6921Z" fill="#09090B"/>
+          <path d="M34.6651 17.5615L44.1183 6.07647H34.8201V5.07H45.6164V5.99912L36.1889 17.4841H45.5648V18.4906H34.6651V17.5615Z" fill="#09090B"/>
+          <path d="M57.9588 15.0979L59.0908 15.4053C58.8326 16.0397 58.419 16.6053 57.8509 17.1026C57.2999 17.5997 56.6457 17.9944 55.888 18.2859C55.1476 18.5603 54.3644 18.6974 53.5376 18.6974C52.5906 18.6974 51.7124 18.5171 50.9032 18.1571C50.0939 17.78 49.3878 17.2741 48.7852 16.6397C48.1998 15.9882 47.7347 15.2424 47.3906 14.4021C47.0635 13.545 46.8996 12.6447 46.8996 11.7018C46.8996 10.4329 47.1839 9.28412 47.7523 8.25529C48.3203 7.22647 49.1041 6.40353 50.1027 5.78618C51.1013 5.15176 52.2207 4.83471 53.4605 4.83471C54.7003 4.83471 55.8625 5.15176 56.8438 5.78618C57.8254 6.42059 58.6001 7.26088 59.1685 8.30676C59.2877 8.51588 59.3944 8.72941 59.4894 8.94706C59.5832 9.16206 59.665 9.38176 59.7353 9.605C59.7687 9.71147 59.7995 9.81882 59.8274 9.92735L58.6889 10.3562C58.6643 10.2306 58.6359 10.1071 58.6042 9.98559C58.5708 9.85647 58.533 9.72971 58.4917 9.605C58.4638 9.52088 58.4342 9.43823 58.4026 9.35618C58.2862 9.05235 58.1452 8.76235 57.9802 8.48676C57.498 7.68088 56.8611 7.04647 56.0689 6.58353C55.2942 6.12029 54.433 5.88912 53.486 5.88912C52.539 5.88912 51.6781 6.12029 50.9034 6.58353C50.1288 7.04618 49.5001 7.68059 49.0179 8.48676C48.6415 9.11618 48.3912 9.81941 48.2673 10.5956C48.2623 10.6247 48.2576 10.6544 48.2529 10.6838C48.2526 10.6865 48.2523 10.6888 48.2517 10.6915C48.2239 10.8738 48.2042 11.0588 48.1931 11.2456C48.1925 11.2521 48.1919 11.2582 48.1916 11.2647H48.1919C48.1823 11.4394 48.1793 11.6159 48.1846 11.7938C48.194 12.2541 48.2505 12.7065 48.3502 13.1435C48.4041 13.3826 48.4715 13.6171 48.5507 13.8459C48.5835 13.9435 48.6187 14.0403 48.6565 14.1359C48.6838 14.2053 48.7125 14.2741 48.7424 14.3424C48.8244 14.5288 48.9168 14.7109 49.0188 14.8888C49.4962 15.7382 50.1592 16.4529 50.9591 16.9441C50.9753 16.9544 50.9908 16.9647 51.0069 16.9747C51.0266 16.9862 51.0465 16.9971 51.0664 17.0079C51.6635 17.3547 52.3335 17.5779 53.0566 17.6426C53.2316 17.66 53.4095 17.6691 53.5895 17.6691C54.5195 17.6691 55.3976 17.4291 56.2239 16.9488C57.0376 16.4765 57.6088 15.8706 57.9386 15.1324C57.9456 15.1212 57.9521 15.1097 57.9591 15.0988L57.9588 15.0979Z" fill="#09090B"/>
+          <path d="M59.4891 8.94706L58.4023 9.35618L48.3499 13.1432L47.9856 13.2806L48.3276 14.2591L48.6562 14.1356L58.6886 10.3559L59.8271 9.92706" fill="#09090B"/>
+        </g>
+        <defs>
+          <clipPath id="clip0_logo"><rect width="60" height="20" fill="white"/></clipPath>
+        </defs>
+      </svg>
+    </a>
+    <nav>
+      <a href="#">Create</a>
+      <a href="#" class="active">All tools</a>
+      <a href="#">Pricing</a>
+      <a href="#">Blog</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn-ghost">Log in</button>
+      <button class="btn-primary">Try Kaze free</button>
+      <button class="hamburger" onclick="document.getElementById('mobileNav').classList.toggle('open')" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#">Create</a><a href="#" class="active">All tools</a><a href="#">Pricing</a><a href="#">Blog</a>
+  </div>
+</header>
+
+<!-- ════════════════════════════════
+     LIST PAGE
+════════════════════════════════ -->
+<div class="page active" id="page-list">
+  <section class="hero">
+    <h1>All tools</h1>
+    <p>Your AI image editor for effortless creativity.</p>
+  </section>
+
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search tools" autocomplete="off" oninput="onSearch(this.value)" onfocus="showDropdown()" />
+        <span class="search-kbd">⌘F</span>
+      </div>
+      <div class="search-dropdown" id="searchDropdown"></div>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active" onclick="setFilter(this,'all')">All</button>
+      <button class="filter-tab" onclick="setFilter(this,'body-editor')">Body Editor</button>
+      <button class="filter-tab" onclick="setFilter(this,'outfit-generator')">Outfit Generator</button>
+      <button class="filter-tab" onclick="setFilter(this,'photo-filters')">Photo Filters</button>
+      <button class="filter-tab" onclick="setFilter(this,'image-enhancer')">Image Enhancer</button>
+      <button class="filter-tab" onclick="setFilter(this,'object-remover')">Object Remover</button>
+    </div>
+  </div>
+
+  <main class="content" id="mainContent">
+    <!-- sections rendered by JS -->
+  </main>
+</div>
+
+<!-- ════════════════════════════════
+     DETAIL PAGE
+════════════════════════════════ -->
+<div class="page" id="page-detail">
+  <div class="detail-breadcrumb">
+    <button class="back-btn" onclick="showPage('list')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 5 5 12 12 19"/></svg>
+      All tools
+    </button>
+  </div>
+
+  <!-- Hero -->
+  <div class="detail-hero">
+    <div class="detail-hero-inner">
+      <div class="detail-badge"><span class="detail-badge-dot"></span><span id="d-badge">AI Tool</span></div>
+      <h1 id="d-title">Tool Name</h1>
+      <p id="d-subtitle">Description goes here.</p>
+      <div class="detail-hero-actions">
+        <button class="btn-hero-primary">
+          Try it free
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
+        <button class="btn-hero-ghost">See examples</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demo frame -->
+  <div class="detail-demo">
+    <div class="detail-demo-frame">
+      <div class="detail-demo-inner" id="d-demo"></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="detail-stats">
+    <div class="stat-item"><div class="stat-num" id="d-stat1-num">—</div><div class="stat-label" id="d-stat1-label">—</div></div>
+    <div class="stat-item"><div class="stat-num" id="d-stat2-num">—</div><div class="stat-label" id="d-stat2-label">—</div></div>
+    <div class="stat-item"><div class="stat-num" id="d-stat3-num">—</div><div class="stat-label" id="d-stat3-label">—</div></div>
+  </div>
+
+  <!-- How it works -->
+  <div class="detail-section">
+    <div class="detail-section-label">How it works</div>
+    <h2 class="detail-section-title" id="d-how-title">—</h2>
+    <p class="detail-section-sub" id="d-how-sub">—</p>
+    <div class="steps-grid" id="d-steps"></div>
+  </div>
+
+  <!-- Features -->
+  <div class="detail-section">
+    <div class="detail-section-label">Key Features</div>
+    <h2 class="detail-section-title" id="d-feat-title">—</h2>
+    <p class="detail-section-sub" id="d-feat-sub">—</p>
+    <div class="features-grid" id="d-features"></div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="detail-section">
+    <div class="detail-section-label">FAQ</div>
+    <h2 class="detail-section-title">Common Questions</h2>
+    <div class="faq-list" id="d-faq"></div>
+  </div>
+
+  <!-- CTA -->
+  <div style="max-width:1100px;margin:0 auto;padding:0 24px 80px;">
+    <div class="detail-cta">
+      <div class="detail-cta-text">
+        <h2 id="d-cta-title">Ready to get started?</h2>
+        <p>No credit card required. Start editing in seconds.</p>
+      </div>
+      <div class="detail-cta-actions">
+        <button class="btn-hero-primary">Try Kaze free</button>
+        <button class="btn-hero-ghost">View all tools</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════
+// DATA
+// ════════════════════════════════
+const tools = [
+  {
+    id: 'body-slim',
+    name: 'Body Slim',
+    category: 'body-editor',
+    categoryLabel: 'Body Editor',
+    cardType: 'dark',
+    ph: 'ph-1',
+    desc: 'Reshape your body photos with Kaze AI\'s free body editor. Achieve natural-looking results.',
+    seo: {
+      badge: 'Body Editor',
+      title: 'AI Body Slim Editor',
+      subtitle: 'Instantly slim, reshape, and refine your body in photos with natural-looking AI results — no Photoshop skills required.',
+      demoGradient: 'linear-gradient(135deg,#c8a882,#8b6f47)',
+      demoLabel: 'Before / After',
+      stats: [
+        { num: '2M+', label: 'Photos edited' },
+        { num: '< 3s', label: 'Average processing time' },
+        { num: '4.9★', label: 'User satisfaction score' },
+      ],
+      howTitle: 'Three steps to a slimmer silhouette',
+      howSub: 'Our AI analyzes your body shape and applies precise, natural-looking adjustments that preserve skin texture, clothing details, and lighting.',
+      steps: [
+        { title: 'Upload your photo', desc: 'Drag and drop any portrait or full-body photo. Supports JPG, PNG, and WEBP up to 20MB.' },
+        { title: 'Adjust the intensity', desc: 'Use our intuitive slider to choose how subtle or dramatic the slimming effect should be.' },
+        { title: 'Download & share', desc: 'Export in full resolution with one click. No watermarks, ever.' },
+      ],
+      featTitle: 'Everything you need for perfect body edits',
+      featSub: 'Built with the latest diffusion models to deliver results that look completely natural.',
+      features: [
+        { icon: '✦', title: 'Natural skin preservation', desc: 'Our model retains skin texture, pores, and natural gradients so the edit never looks artificial.' },
+        { icon: '⟳', title: 'Non-destructive editing', desc: 'Every adjustment is made on a separate AI layer. Undo or tweak at any time without losing quality.' },
+        { icon: '◉', title: 'Smart background detection', desc: 'Automatically separates the subject from the background — only your body is adjusted, never the scene.' },
+        { icon: '↗', title: 'Full-resolution output', desc: 'Download your edited image at the original resolution, up to 4K, with no compression artifacts.' },
+      ],
+      faq: [
+        { q: 'Is the Body Slim editor free to use?', a: 'Yes — you can edit up to 5 photos per day for free. Unlimited edits are available on our Pro plan.' },
+        { q: 'Does it work on all body types?', a: 'Absolutely. Kaze AI is trained on a diverse dataset and performs equally well across all body shapes, sizes, and skin tones.' },
+        { q: 'Will the edit look realistic?', a: 'We\'ve tuned our model specifically for natural-looking results. Clothing patterns, lighting, and skin texture are all preserved.' },
+        { q: 'What photo formats are supported?', a: 'JPG, PNG, WEBP, and HEIC up to 20MB. We recommend photos with clear, well-lit subjects for best results.' },
+      ],
+      ctaTitle: 'Edit your first photo in seconds.',
+    }
+  },
+  {
+    id: 'body-curve',
+    name: 'Body Curve',
+    category: 'body-editor',
+    categoryLabel: 'Body Editor',
+    cardType: 'dark',
+    ph: 'ph-3',
+    desc: 'Enhance curves and body proportions with AI-powered precision for a confident, polished look.',
+    seo: {
+      badge: 'Body Editor',
+      title: 'AI Body Curve Enhancer',
+      subtitle: 'Enhance your natural curves and body proportions with AI precision — stunning results in under 3 seconds.',
+      demoGradient: 'linear-gradient(135deg,#d9c4b0,#b89a7a)',
+      demoLabel: 'Curve Enhancement',
+      stats: [
+        { num: '1.5M+', label: 'Transformations done' },
+        { num: '99%', label: 'Satisfaction rate' },
+        { num: '0', label: 'Watermarks, ever' },
+      ],
+      howTitle: 'AI that understands your unique shape',
+      howSub: 'Unlike manual editing, Kaze AI detects key body landmarks and applies proportional adjustments that look completely natural.',
+      steps: [
+        { title: 'Upload your photo', desc: 'Works best with full-body or half-body portraits. Clear lighting recommended.' },
+        { title: 'Select enhancement zones', desc: 'Choose which areas to enhance — waist, hips, shoulders, or let AI decide automatically.' },
+        { title: 'Export in HD', desc: 'Download your photo in original resolution. Share directly to Instagram, TikTok, or anywhere.' },
+      ],
+      featTitle: 'Precision curve enhancement with AI',
+      featSub: 'Trained on millions of professional photo edits for results that look effortless.',
+      features: [
+        { icon: '◈', title: 'Landmark-based warping', desc: 'AI detects 68+ body keypoints for smooth, anatomically correct curve adjustments.' },
+        { icon: '⬡', title: 'Clothing-aware adjustment', desc: 'Patterns, textures, and clothing folds are preserved intelligently during reshaping.' },
+        { icon: '◐', title: 'Symmetry balancing', desc: 'Automatically balances left-right symmetry for a more polished, professional result.' },
+        { icon: '⊕', title: 'Batch processing', desc: 'Edit up to 20 photos at once with the same settings. Perfect for creators and influencers.' },
+      ],
+      faq: [
+        { q: 'Can I enhance specific areas only?', a: 'Yes. You can select specific zones like hips, waist, or bust to enhance, while keeping the rest unchanged.' },
+        { q: 'Does it work with group photos?', a: 'The tool focuses on a single subject per edit. For group photos, crop to the individual first.' },
+        { q: 'How many free edits do I get?', a: '5 edits per day on the free plan. Upgrade to Pro for unlimited edits and batch processing.' },
+        { q: 'Can I adjust the intensity after downloading?', a: 'You can re-upload and re-edit at any time. We recommend trying different intensity levels to find your ideal look.' },
+      ],
+      ctaTitle: 'Enhance your curves in one click.',
+    }
+  },
+  {
+    id: 'outfit-ai',
+    name: 'AI Outfit Generator',
+    category: 'outfit-generator',
+    categoryLabel: 'Outfit Generator',
+    cardType: 'light',
+    ph: 'ph-2',
+    desc: 'Generate stylish outfit combinations from your wardrobe using AI fashion intelligence.',
+    seo: {
+      badge: 'Outfit Generator',
+      title: 'AI Outfit Generator',
+      subtitle: 'Upload a photo and let Kaze AI dress you in thousands of styles — from casual to couture, instantly.',
+      demoGradient: 'linear-gradient(135deg,#b8c9d9,#7a9ab3)',
+      demoLabel: 'Outfit Preview',
+      stats: [
+        { num: '500K+', label: 'Outfits generated' },
+        { num: '10K+', label: 'Style combinations' },
+        { num: '4.8★', label: 'Creator satisfaction' },
+      ],
+      howTitle: 'Virtual try-on powered by AI',
+      howSub: 'Our diffusion model renders clothing onto your photo with realistic fabric physics, lighting, and fit — no studio required.',
+      steps: [
+        { title: 'Upload your portrait', desc: 'A clear, front-facing photo works best. Full-body or half-body both supported.' },
+        { title: 'Choose a style', desc: 'Browse thousands of outfit styles — casual, formal, streetwear, athleisure, and more.' },
+        { title: 'Get your look', desc: 'AI renders the outfit onto your photo in seconds. Download and share instantly.' },
+      ],
+      featTitle: 'The smartest way to discover your style',
+      featSub: 'Powered by the latest fashion AI models, trained on millions of real-world outfit combinations.',
+      features: [
+        { icon: '✦', title: 'Realistic fabric rendering', desc: 'Our AI simulates fabric drape, wrinkles, and light reflection for photos that look professionally styled.' },
+        { icon: '◉', title: '10,000+ outfit styles', desc: 'From Y2K to minimalist, our library covers every trend and aesthetic imaginable.' },
+        { icon: '⟳', title: 'Style variations', desc: 'Generate 5 different variations of the same outfit to see what flatters you most.' },
+        { icon: '↗', title: 'Shop the look', desc: 'Kaze links each generated outfit to real products you can purchase directly.' },
+      ],
+      faq: [
+        { q: 'Can I use my own clothes?', a: 'Yes — upload a photo of any clothing item and Kaze AI will render it onto your photo.' },
+        { q: 'What photo should I use?', a: 'A clear, well-lit front-facing photo with a simple background gives the best results.' },
+        { q: 'Are the outfits shoppable?', a: 'Kaze Pro subscribers get direct shopping links for every generated outfit item.' },
+        { q: 'Does it work for all body types?', a: 'Yes. Our model handles diverse body types, heights, and proportions with equal accuracy.' },
+      ],
+      ctaTitle: 'Discover your perfect style today.',
+    }
+  },
+  {
+    id: 'outfit-color',
+    name: 'Color Palette Stylist',
+    category: 'outfit-generator',
+    categoryLabel: 'Outfit Generator',
+    cardType: 'light',
+    ph: 'ph-4',
+    desc: 'Find the perfect color palette that complements your skin tone with AI color theory.',
+    seo: {
+      badge: 'Outfit Generator',
+      title: 'AI Color Palette Stylist',
+      subtitle: 'Discover the colors that look best on you — Kaze AI analyzes your skin tone and builds a personalized color palette.',
+      demoGradient: 'linear-gradient(135deg,#c2b5a5,#9a8878)',
+      demoLabel: 'Color Analysis',
+      stats: [
+        { num: '300K+', label: 'Palettes generated' },
+        { num: '96%', label: 'Accuracy vs stylists' },
+        { num: '12', label: 'Color seasons supported' },
+      ],
+      howTitle: 'Skin-tone intelligence for your wardrobe',
+      howSub: 'Kaze analyzes your skin undertone, contrast level, and natural coloring to build a science-backed palette that works for everything from everyday outfits to special occasions.',
+      steps: [
+        { title: 'Take a selfie', desc: 'A natural-light selfie with minimal makeup gives the most accurate skin-tone analysis.' },
+        { title: 'AI analyzes your coloring', desc: 'Kaze detects your season (Spring, Summer, Autumn, Winter) and builds your custom palette.' },
+        { title: 'Wear with confidence', desc: 'Get a full palette of colors that work for you — saved to your profile forever.' },
+      ],
+      featTitle: 'Color theory meets AI precision',
+      featSub: 'Based on 12-season color analysis, refined with AI trained on millions of real styling decisions.',
+      features: [
+        { icon: '◈', title: '12-season color analysis', desc: 'Goes beyond basic warm/cool to identify your precise seasonal subtype for a hyper-personalized palette.' },
+        { icon: '⬡', title: 'Wardrobe integration', desc: 'Scan existing clothes to see how they fit your palette. Get rated Good, Neutral, or Avoid.' },
+        { icon: '◐', title: 'Occasion-based palettes', desc: 'Get separate palettes for work, casual, formal, and festive occasions — all tailored to you.' },
+        { icon: '⊕', title: 'Shopping recommendations', desc: 'Direct links to on-palette clothing items from top retailers, updated weekly.' },
+      ],
+      faq: [
+        { q: 'What is seasonal color analysis?', a: 'It\'s a system that groups people into 12 color seasons based on skin tone, hair, and eye color — helping you find the shades that harmonize best with your natural coloring.' },
+        { q: 'Is the analysis accurate for all skin tones?', a: 'Yes. Kaze AI is trained on diverse skin tones globally and handles all complexions with equal accuracy.' },
+        { q: 'Can I re-analyze if I color my hair?', a: 'Absolutely. You can re-run the analysis at any time and Kaze will update your palette accordingly.' },
+        { q: 'How is this different from a human color analyst?', a: 'A human analyst takes 2–3 hours and costs $200+. Kaze delivers the same analysis in 10 seconds for free.' },
+      ],
+      ctaTitle: 'Find your colors in 10 seconds.',
+    }
+  },
+  {
+    id: 'photo-filter-cinematic',
+    name: 'Cinematic Filter',
+    category: 'photo-filters',
+    categoryLabel: 'Photo Filters',
+    cardType: 'light',
+    ph: 'ph-3',
+    desc: 'Apply professional cinematic color grading to any photo with one click.',
+    seo: {
+      badge: 'Photo Filters',
+      title: 'AI Cinematic Photo Filter',
+      subtitle: 'Transform ordinary photos into cinematic masterpieces with AI-powered color grading — 50+ film-inspired presets.',
+      demoGradient: 'linear-gradient(135deg,#d9c4b0,#8b6f47)',
+      demoLabel: 'Before / After Color Grade',
+      stats: [
+        { num: '50+', label: 'Cinematic presets' },
+        { num: '4M+', label: 'Photos transformed' },
+        { num: '1-tap', label: 'Application speed' },
+      ],
+      howTitle: 'Hollywood color grading, instant',
+      howSub: 'Each preset is built from real cinema LUTs and film stock profiles — then trained with AI to adapt perfectly to any lighting condition.',
+      steps: [
+        { title: 'Upload your photo', desc: 'Any photo works — portraits, landscapes, street photography, food, or travel.' },
+        { title: 'Browse presets', desc: 'Choose from 50+ film-inspired presets like "Kodak Gold", "Teal & Orange", "Moody Nordic", and more.' },
+        { title: 'Fine-tune & export', desc: 'Adjust intensity, contrast, and grain. Export in full resolution with the embedded color profile.' },
+      ],
+      featTitle: 'Presets that feel like real film',
+      featSub: 'Built from real cinema color science, not just Instagram filters.',
+      features: [
+        { icon: '✦', title: '50+ film LUT presets', desc: 'Every preset is modeled after a real film stock or cinema camera profile — from Kodak Portra to ARRI Alexa.' },
+        { icon: '◉', title: 'Adaptive AI grading', desc: 'AI analyzes your photo\'s lighting and adjusts the preset to ensure it always looks intentional, never blown-out.' },
+        { icon: '⟳', title: 'Custom LUT import', desc: 'Already have LUT files from Lightroom or DaVinci? Import them directly and apply via Kaze AI.' },
+        { icon: '↗', title: 'Batch export', desc: 'Apply the same preset to a full shoot — up to 100 photos at once on Pro.' },
+      ],
+      faq: [
+        { q: 'Are the presets inspired by real films?', a: 'Yes. Each preset is built from real cinema LUTs, film stock curves, or iconic movie color palettes.' },
+        { q: 'Can I adjust the intensity of the filter?', a: 'Every preset has an intensity slider. You can blend from 0–100% to get exactly the look you want.' },
+        { q: 'Do the filters work on RAW files?', a: 'RAW file support is available on Kaze Pro. We support CR2, NEF, ARW, and DNG formats.' },
+        { q: 'Can I create my own presets?', a: 'Yes — on Pro, you can save custom settings as personal presets and apply them to any future photo.' },
+      ],
+      ctaTitle: 'Grade your photos like a cinematographer.',
+    }
+  },
+  {
+    id: 'photo-filter-portrait',
+    name: 'Portrait Enhance',
+    category: 'photo-filters',
+    categoryLabel: 'Photo Filters',
+    cardType: 'light',
+    ph: 'ph-5',
+    desc: 'AI portrait enhancement with skin retouching, light correction, and detail sharpening.',
+    seo: {
+      badge: 'Photo Filters',
+      title: 'AI Portrait Enhancer',
+      subtitle: 'Retouch, sharpen, and enhance portraits with AI — skin perfection, eye clarity, and studio-quality light in one click.',
+      demoGradient: 'linear-gradient(135deg,#d4c4b4,#a89070)',
+      demoLabel: 'Portrait Enhancement',
+      stats: [
+        { num: '3M+', label: 'Portraits enhanced' },
+        { num: '0.5s', label: 'Processing time' },
+        { num: '5★', label: 'App Store rating' },
+      ],
+      howTitle: 'Studio-quality portraits from any camera',
+      howSub: 'Kaze AI combines skin retouching, light correction, and detail sharpening into a single, effortless enhancement that works on any portrait photo.',
+      steps: [
+        { title: 'Upload your portrait', desc: 'Works on selfies, professional photos, old scans — any portrait format.' },
+        { title: 'AI detects & enhances', desc: 'AI analyzes the face, skin, eyes, and lighting to apply the ideal enhancement settings automatically.' },
+        { title: 'Download your best look', desc: 'Export in full resolution. Use for LinkedIn, dating profiles, brand content, or personal memories.' },
+      ],
+      featTitle: 'The complete portrait toolkit',
+      featSub: 'Every portrait enhancement feature you need, powered by AI and rolled into one.',
+      features: [
+        { icon: '◈', title: 'AI skin retouching', desc: 'Smooths skin while preserving natural texture — no airbrushed, plastic look. Adjustable intensity.' },
+        { icon: '⬡', title: 'Eye clarity boost', desc: 'Sharpens iris detail and removes redness for bright, expressive eyes.' },
+        { icon: '◐', title: 'Studio light simulation', desc: 'Relight your portrait with simulated studio setups — Rembrandt, butterfly, loop, or flat light.' },
+        { icon: '⊕', title: 'Background replacement', desc: 'Swap your background to a blur, gradient, office, or custom scene in one click.' },
+      ],
+      faq: [
+        { q: 'Will the retouching look natural?', a: 'Kaze AI is specifically tuned for natural-looking results — it enhances without over-processing.' },
+        { q: 'Can I use this for professional headshots?', a: 'Absolutely. Many professionals use Kaze to touch up headshots for LinkedIn, press kits, and websites.' },
+        { q: 'Does it work on old or low-quality photos?', a: 'Yes — our upscaling model also sharpens and restores detail in low-res or damaged photos.' },
+        { q: 'Can I control each enhancement separately?', a: 'On Pro, every enhancement (skin, eyes, light, sharpness) has its own slider for full control.' },
+      ],
+      ctaTitle: 'Get your best portrait ever.',
+    }
+  },
+  {
+    id: 'image-enhancer-upscale',
+    name: 'AI Upscaler',
+    category: 'image-enhancer',
+    categoryLabel: 'Image Enhancer',
+    cardType: 'dark',
+    ph: 'ph-5',
+    desc: 'Upscale any photo up to 4x with AI super-resolution — no blurring, no artifacts.',
+    seo: {
+      badge: 'Image Enhancer',
+      title: 'AI Image Upscaler',
+      subtitle: 'Upscale photos up to 4x their original size with AI super-resolution — crystal clear, artifact-free output every time.',
+      demoGradient: 'linear-gradient(135deg,#d4c4b4,#6a8aa3)',
+      demoLabel: '1x → 4x Upscale',
+      stats: [
+        { num: '4x', label: 'Maximum upscale factor' },
+        { num: '8M+', label: 'Images enhanced' },
+        { num: '< 5s', label: 'For any image size' },
+      ],
+      howTitle: 'Super-resolution AI that sees the detail',
+      howSub: 'Our model is trained on millions of high-resolution image pairs to reconstruct fine detail that was never captured — not just interpolate pixels.',
+      steps: [
+        { title: 'Upload any image', desc: 'Supports photos, screenshots, artwork, product shots, and more. Up to 20MB.' },
+        { title: 'Choose upscale factor', desc: 'Select 2x, 3x, or 4x. AI automatically enhances detail as resolution increases.' },
+        { title: 'Download in HD', desc: 'Export your upscaled image — ready for print, large-format display, or any digital use.' },
+      ],
+      featTitle: 'True AI super-resolution, not just interpolation',
+      featSub: 'Built on state-of-the-art ESRGAN architecture, fine-tuned for photorealistic output.',
+      features: [
+        { icon: '✦', title: 'Up to 4x upscaling', desc: 'Turn a 500px photo into a 2000px print-ready image with zero quality loss.' },
+        { icon: '◉', title: 'Artifact removal', desc: 'Simultaneously removes JPEG compression artifacts, noise, and moiré patterns during upscaling.' },
+        { icon: '⟳', title: 'Face & text sharpening', desc: 'Specialized models for faces and text ensure these critical areas are always crisp.' },
+        { icon: '↗', title: 'Print-ready output', desc: 'Output at 300 DPI for professional printing — posters, canvases, or photo books.' },
+      ],
+      faq: [
+        { q: 'What\'s the maximum output resolution?', a: 'You can upscale up to 4x, which means a 1000×1000px image becomes 4000×4000px.' },
+        { q: 'Does it work on blurry photos?', a: 'Yes — our model reconstructs detail even in motion-blurred or focus-blurred photos.' },
+        { q: 'Can I use it for printed materials?', a: 'Absolutely. Outputs are 300 DPI by default and ready for professional print services.' },
+        { q: 'What file formats are supported?', a: 'JPG, PNG, WEBP input. Output in PNG (lossless) or JPG at your chosen quality level.' },
+      ],
+      ctaTitle: 'Upscale your first image free.',
+    }
+  },
+  {
+    id: 'image-enhancer-restore',
+    name: 'Photo Restorer',
+    category: 'image-enhancer',
+    categoryLabel: 'Image Enhancer',
+    cardType: 'dark',
+    ph: 'ph-2',
+    desc: 'Restore old, damaged, or faded photos with AI — bring your memories back to life.',
+    seo: {
+      badge: 'Image Enhancer',
+      title: 'AI Photo Restorer',
+      subtitle: 'Restore faded, torn, or damaged old photos with AI — give your most precious memories a second life in stunning clarity.',
+      demoGradient: 'linear-gradient(135deg,#b8c9d9,#5a7a93)',
+      demoLabel: 'Old → Restored',
+      stats: [
+        { num: '1M+', label: 'Photos restored' },
+        { num: '90yrs', label: 'Oldest photo restored' },
+        { num: '100%', label: 'Private & secure' },
+      ],
+      howTitle: 'AI trained on a century of photography',
+      howSub: 'From 1920s black-and-white portraits to faded 90s Polaroids, Kaze AI restores damage, adds color, and sharpens detail with remarkable fidelity.',
+      steps: [
+        { title: 'Upload the old photo', desc: 'Scan or photograph the original. Even a photo of a photo works. Higher resolution = better results.' },
+        { title: 'AI detects damage types', desc: 'Scratches, tears, fading, stains, and discoloration are automatically identified and restored.' },
+        { title: 'Download & print', desc: 'Get a print-ready restoration. Frame it, share it with family, or turn it into a gift.' },
+      ],
+      featTitle: 'Complete photo restoration in one tool',
+      featSub: 'Every restoration challenge covered — color, damage, clarity, and aging.',
+      features: [
+        { icon: '◈', title: 'Scratch & tear repair', desc: 'AI seamlessly fills in torn edges, scratches, and missing sections using context-aware inpainting.' },
+        { icon: '⬡', title: 'Colorization', desc: 'Transform black-and-white photos into vibrant color using AI trained on historical photography.' },
+        { icon: '◐', title: 'Fade recovery', desc: 'Restore the original vibrancy of faded photos by recovering lost tones and contrast.' },
+        { icon: '⊕', title: 'Face reconstruction', desc: 'Specialized face restoration model sharpens blurry or damaged faces while preserving their likeness.' },
+      ],
+      faq: [
+        { q: 'How old of a photo can you restore?', a: 'We\'ve successfully restored photos from the 1900s. As long as there\'s enough visual information, AI can work with it.' },
+        { q: 'Is colorization historically accurate?', a: 'Our colorization AI is trained on historical photography archives and produces contextually appropriate colors.' },
+        { q: 'Are my old family photos kept private?', a: 'Absolutely. All uploaded photos are processed in an encrypted environment and never stored or used for training.' },
+        { q: 'Can I restore a printed photo?', a: 'Yes — photograph or scan the printed photo at the highest resolution your scanner supports for best results.' },
+      ],
+      ctaTitle: 'Restore your family memories today.',
+    }
+  },
+  {
+    id: 'object-remover',
+    name: 'Object Remover',
+    category: 'object-remover',
+    categoryLabel: 'Object Remover',
+    cardType: 'dark',
+    ph: 'ph-6',
+    desc: 'Remove unwanted objects, people, or distractions from any photo with AI magic.',
+    seo: {
+      badge: 'Object Remover',
+      title: 'AI Object Remover',
+      subtitle: 'Remove any object, person, or distraction from your photos with a single brush stroke — the background fills in perfectly.',
+      demoGradient: 'linear-gradient(135deg,#a5b8c8,#4a6a83)',
+      demoLabel: 'Object Removal',
+      stats: [
+        { num: '5M+', label: 'Objects removed' },
+        { num: '98%', label: 'Seamless fill rate' },
+        { num: '2s', label: 'Average removal time' },
+      ],
+      howTitle: 'Point, brush, remove — it\'s that simple',
+      howSub: 'Our context-aware inpainting model analyzes the surrounding area and reconstructs what should be behind the removed object — with perfect texture and lighting match.',
+      steps: [
+        { title: 'Upload your photo', desc: 'Any photo format supported. Works best on objects with textured or patterned backgrounds.' },
+        { title: 'Brush over the object', desc: 'Paint a rough selection over what you want removed. Precision isn\'t required — AI handles the rest.' },
+        { title: 'Magic fill & download', desc: 'AI removes the object and fills the gap seamlessly. Download in full resolution instantly.' },
+      ],
+      featTitle: 'The cleanest object removal on the web',
+      featSub: 'Powered by the latest inpainting diffusion model for seamless, invisible removals.',
+      features: [
+        { icon: '✦', title: 'Context-aware inpainting', desc: 'AI understands the scene and fills the removed area with realistic, matching texture and perspective.' },
+        { icon: '◉', title: 'Batch object removal', desc: 'Remove multiple objects in one session. Each removal is independent and fully undoable.' },
+        { icon: '⟳', title: 'Edge refinement', desc: 'Smart edge detection ensures no ghosting or artifacts remain around the removal area.' },
+        { icon: '↗', title: 'Background extender', desc: 'Not just removal — extend the background beyond the photo frame for wider compositions.' },
+      ],
+      faq: [
+        { q: 'Does it work on complex backgrounds?', a: 'Yes — our model handles complex textures like grass, brickwork, fabric, and water with high accuracy.' },
+        { q: 'Can I remove people from group photos?', a: 'Yes. Brush over the person you want removed and AI will reconstruct the background behind them.' },
+        { q: 'What if the result isn\'t perfect?', a: 'You can re-run the removal with a refined selection, or use our touch-up brush to manually fix any spots.' },
+        { q: 'Is there a limit on photo size?', a: 'Free users can process images up to 4000×4000px. Pro removes all size restrictions.' },
+      ],
+      ctaTitle: 'Remove anything. Keep everything else.',
+    }
+  },
+];
+
+// Group by category for list page
+const categories = [
+  { id: 'body-editor', label: 'Body Editor', subtitle: 'Shape your body in more elegant style' },
+  { id: 'outfit-generator', label: 'Outfit Generator', subtitle: 'Discover styles made for you' },
+  { id: 'photo-filters', label: 'Photo Filters', subtitle: 'Transform any photo with AI color grading' },
+  { id: 'image-enhancer', label: 'Image Enhancer', subtitle: 'Upscale and restore with AI precision' },
+  { id: 'object-remover', label: 'Object Remover', subtitle: 'Clean up your photos effortlessly' },
+];
+
+// ════════════════════════════════
+// RENDER LIST
+// ════════════════════════════════
+function renderList(filterCat = 'all', query = '') {
+  const main = document.getElementById('mainContent');
+  const q = query.toLowerCase().trim();
+
+  let sectionsToShow = categories;
+  if (filterCat !== 'all') sectionsToShow = categories.filter(c => c.id === filterCat);
+
+  let html = '';
+  let totalShown = 0;
+
+  sectionsToShow.forEach(cat => {
+    let catTools = tools.filter(t => t.category === cat.id);
+    if (q) catTools = catTools.filter(t => t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
+    if (!catTools.length) return;
+    totalShown += catTools.length;
+
+    html += `
+      <section class="section" id="section-${cat.id}">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">${cat.label}</h2>
+            <p class="section-subtitle">${cat.subtitle}</p>
+          </div>
+          <a href="#" class="btn-see-all" onclick="setFilterById('${cat.id}');return false;">
+            See all
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </a>
+        </div>
+        <div class="cards-grid">
+          ${catTools.map(t => renderCard(t)).join('')}
+        </div>
+      </section>`;
+  });
+
+  if (!totalShown) {
+    html = `<div class="no-results">No tools found for "<strong>${query}</strong>"</div>`;
+  }
+
+  main.innerHTML = html;
+}
+
+function renderCard(t) {
+  if (t.cardType === 'dark') {
+    return `
+      <div class="card-dark" onclick="openDetail('${t.id}')" role="button" tabindex="0" aria-label="${t.name}">
+        <div class="card-dark-bg ${t.ph}" style="position:absolute;inset:0;"></div>
+        <div class="card-dark-overlay">
+          <div class="card-dark-title">${t.name}</div>
+          <div class="card-dark-desc">${t.desc}</div>
+          <div class="card-dark-action">
+            <button class="btn-try" onclick="event.stopPropagation();openDetail('${t.id}')">
+              Try it
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>`;
+  } else {
+    return `
+      <div class="card-light" onclick="openDetail('${t.id}')" role="button" tabindex="0" aria-label="${t.name}">
+        <div class="card-light-thumb ${t.ph}"></div>
+        <div class="card-light-body">
+          <div class="card-light-title">${t.name}</div>
+          <div class="card-light-desc">${t.desc}</div>
+        </div>
+        <div class="card-light-footer">
+          <button class="btn-try-outline" onclick="event.stopPropagation();openDetail('${t.id}')">
+            Try it
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+            </svg>
+          </button>
+        </div>
+      </div>`;
+  }
+}
+
+// ════════════════════════════════
+// DETAIL PAGE
+// ════════════════════════════════
+function openDetail(id) {
+  const t = tools.find(x => x.id === id);
+  if (!t) return;
+  const s = t.seo;
+
+  document.getElementById('d-badge').textContent = s.badge;
+  document.getElementById('d-title').textContent = s.title;
+  document.getElementById('d-subtitle').textContent = s.subtitle;
+
+  // Demo
+  document.getElementById('d-demo').innerHTML = `
+    <div style="width:100%;height:100%;background:${s.demoGradient};display:flex;align-items:center;justify-content:center;">
+      <div style="text-align:center;">
+        <div style="font-family:'Radley',Georgia,serif;font-size:clamp(20px,3vw,36px);color:rgba(255,255,255,0.9);margin-bottom:8px;">${s.demoLabel}</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.6);font-family:'Geist',system-ui,sans-serif;">Interactive demo coming soon</div>
+      </div>
+    </div>`;
+
+  // Stats
+  s.stats.forEach((st, i) => {
+    document.getElementById(`d-stat${i+1}-num`).textContent = st.num;
+    document.getElementById(`d-stat${i+1}-label`).textContent = st.label;
+  });
+
+  // How it works
+  document.getElementById('d-how-title').textContent = s.howTitle;
+  document.getElementById('d-how-sub').textContent = s.howSub;
+  document.getElementById('d-steps').innerHTML = s.steps.map((st, i) =>
+    `<div class="step-card">
+      <div class="step-num">${i+1}</div>
+      <div class="step-title">${st.title}</div>
+      <div class="step-desc">${st.desc}</div>
+    </div>`
+  ).join('');
+
+  // Features
+  document.getElementById('d-feat-title').textContent = s.featTitle;
+  document.getElementById('d-feat-sub').textContent = s.featSub;
+  document.getElementById('d-features').innerHTML = s.features.map(f =>
+    `<div class="feature-card">
+      <div class="feature-icon" style="font-size:18px;">${f.icon}</div>
+      <div class="feature-title">${f.title}</div>
+      <div class="feature-desc">${f.desc}</div>
+    </div>`
+  ).join('');
+
+  // FAQ
+  document.getElementById('d-faq').innerHTML = s.faq.map((item, i) =>
+    `<div class="faq-item" id="faq-${i}">
+      <div class="faq-q" onclick="toggleFaq(${i})">
+        <span class="faq-q-text">${item.q}</span>
+        <svg class="faq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </div>
+      <div class="faq-a">${item.a}</div>
+    </div>`
+  ).join('');
+
+  document.getElementById('d-cta-title').textContent = s.ctaTitle;
+
+  showPage('detail');
+}
+
+function toggleFaq(i) {
+  const item = document.getElementById('faq-' + i);
+  item.classList.toggle('open');
+}
+
+// ════════════════════════════════
+// PAGE SWITCHING
+// ════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ════════════════════════════════
+// SEARCH
+// ════════════════════════════════
+let currentFilter = 'all';
+
+function onSearch(val) {
+  const q = val.trim();
+  renderList(currentFilter, q);
+
+  const dd = document.getElementById('searchDropdown');
+  if (!q) { dd.classList.remove('open'); return; }
+
+  const matches = tools.filter(t =>
+    t.name.toLowerCase().includes(q.toLowerCase()) ||
+    t.categoryLabel.toLowerCase().includes(q.toLowerCase())
+  ).slice(0, 6);
+
+  if (!matches.length) {
+    dd.innerHTML = `<div class="search-no-results">No results for "${val}"</div>`;
+  } else {
+    dd.innerHTML = matches.map(t => `
+      <div class="search-result-item" onclick="openDetail('${t.id}')">
+        <div class="search-result-icon ${t.ph}"></div>
+        <div class="search-result-text">
+          <div class="search-result-name">${t.name}</div>
+          <div class="search-result-cat">${t.categoryLabel}</div>
+        </div>
+      </div>`).join('');
+  }
+  dd.classList.add('open');
+}
+
+function showDropdown() {
+  const val = document.getElementById('searchInput').value;
+  if (val.trim()) onSearch(val);
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) {
+    document.getElementById('searchDropdown').classList.remove('open');
+  }
+});
+
+function setFilter(el, cat) {
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = cat;
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchDropdown').classList.remove('open');
+  renderList(cat);
+}
+
+function setFilterById(cat) {
+  currentFilter = cat;
+  const tabs = document.querySelectorAll('.filter-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  // Map cat id to tab
+  const tabMap = { all: 0, 'body-editor': 1, 'outfit-generator': 2, 'photo-filters': 3, 'image-enhancer': 4, 'object-remover': 5 };
+  if (tabs[tabMap[cat]]) tabs[tabMap[cat]].classList.add('active');
+  renderList(cat);
+}
+
+// Keyboard shortcut ⌘F
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'f') {
+    const input = document.getElementById('searchInput');
+    if (input && document.getElementById('page-list').classList.contains('active')) {
+      e.preventDefault();
+      input.focus();
+    }
+  }
+});
+
+// Init
+renderList();
+</script>
+</body>
+</html>
